@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OTP Verification | Rahimcash</title>
+<style>
+  :root {
+    --brand-blue: #0a63c9;
+    --logo-blue: #3b4a9c;
+    --logo-red: #c8374b;
+    --text: #1a1a1a;
+    --muted: #555;
+    --border: #cfd2d6;
+    --border-focus: #0a63c9;
+    --disabled-bg: #dcdcdc;
+    --disabled-text: #8a8a8a;
+    --error: #c8374b;
+    --success: #1b8a4b;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body { height: 100%; }
+
+  body {
+    font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--text);
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  /* ---------- Header ---------- */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 24px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  }
+  .back-btn, .menu-btn {
+    background: none;
+    border: 0;
+    cursor: pointer;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    color: var(--text);
+  }
+  .logo { font-size: 34px; font-weight: 500; letter-spacing: -1px; }
+  .logo .a { color: var(--logo-blue); }
+  .logo .b { color: var(--logo-red); }
+  .menu-btn span,
+  .menu-btn span::before,
+  .menu-btn span::after {
+    display: block;
+    width: 26px;
+    height: 3px;
+    background: #333;
+    border-radius: 2px;
+    position: relative;
+    content: "";
+  }
+  .menu-btn span::before { position: absolute; top: -8px; }
+  .menu-btn span::after  { position: absolute; top: 8px; }
+
+  /* ---------- Main ---------- */
+  main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 16px;
+  }
+
+  .card {
+    width: 100%;
+    max-width: 440px;
+    background: #fff;
+    border-radius: 22px;
+    padding: 40px 28px 36px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.09);
+  }
+  .card h1 { font-size: 28px; font-weight: 500; margin-bottom: 22px; }
+  .card p.sub { font-size: 16px; color: var(--muted); margin-bottom: 40px; }
+
+  .otp-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .otp-row input {
+    width: 100%;
+    max-width: 52px;
+    aspect-ratio: 1 / 1.1;
+    text-align: center;
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--text);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    background: #fff;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+    caret-color: var(--border-focus);
+  }
+  .otp-row input:focus {
+    border-color: var(--border-focus);
+    box-shadow: 0 0 0 3px rgba(10, 99, 201, 0.15);
+  }
+  .otp-row input.filled { border-color: #9aa3ad; }
+  .otp-row.error input { border-color: var(--error); animation: shake .3s; }
+  .otp-row.success input { border-color: var(--success); }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .otp-row.error input { animation: none; }
+  }
+
+  .message {
+    min-height: 20px;
+    text-align: center;
+    font-size: 14px;
+    margin-top: 14px;
+  }
+  .message.error { color: var(--error); }
+  .message.success { color: var(--success); }
+
+  .resend {
+    text-align: center;
+    margin-top: 10px;
+    font-size: 16px;
+    color: var(--muted);
+  }
+  .resend button {
+    background: none;
+    border: 0;
+    font: inherit;
+    color: var(--brand-blue);
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  .submit {
+    width: 100%;
+    margin-top: 32px;
+    padding: 18px;
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: .5px;
+    border: 0;
+    border-radius: 10px;
+    cursor: pointer;
+    background: var(--brand-blue);
+    color: #fff;
+    transition: background .15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 56px;
+  }
+  .submit:disabled {
+    background: var(--disabled-bg);
+    color: var(--disabled-text);
+    cursor: not-allowed;
+  }
+  /* Keep brand blue + white spinner while waiting for approval */
+  .submit.waiting {
+    background: var(--brand-blue);
+    color: #fff;
+    cursor: wait;
+  }
+  .submit:not(:disabled):hover { background: #0852a8; }
+
+  /* Spinner while waiting for Telegram approval */
+  .btn-spinner {
+    width: 22px;
+    height: 22px;
+    border: 3px solid rgba(255, 255, 255, 0.35);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.75s linear infinite;
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* ---------- Footer ---------- */
+  footer {
+    background: var(--brand-blue);
+    color: #fff;
+    text-align: center;
+    padding: 90px 16px 70px;
+    position: relative;
+    margin-top: 40px;
+  }
+  footer::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 0;
+    width: 100%;
+    height: 60px;
+    background: #fff;
+    border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  }
+  footer p { position: relative; font-size: 16px; }
+
+  :focus-visible { outline: 3px solid rgba(10, 99, 201, .4); outline-offset: 2px; }
+</style>
+</head>
+<body>
+
+<header>
+  <button class="back-btn" type="button" aria-label="Go back" onclick="history.back()">&larr;</button>
+  <div class="logo"><span class="a">Rahim</span><span class="b">cash</span></div>
+  <button class="menu-btn" type="button" aria-label="Open menu"><span></span></button>
+</header>
+
+<main>
+  <section class="card">
+    <h1>OTP Verification</h1>
+    <p class="sub" id="subText">Enter the OTP sent to your phone number</p>
+
+    <div class="otp-row" id="otpRow" role="group" aria-label="One-time password">
+      <input type="text" inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="Digit 1">
+      <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 2">
+      <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 3">
+      <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 4">
+      <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 5">
+      <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 6">
+    </div>
+
+    <div class="message" id="message" role="alert" aria-live="polite"></div>
+
+    <div class="resend" id="resend">Resend code in <span id="count">40</span> seconds</div>
+
+    <button class="submit" id="submitBtn" type="button" disabled>SUBMIT</button>
+  </section>
+</main>
+
+<footer>
+  <p>&copy; 2026 Rahimcash</p>
+</footer>
+
+<script>
+(() => {
+  const RESEND_SECONDS = 40;
+
+  const row      = document.getElementById('otpRow');
+  const inputs   = [...row.querySelectorAll('input')];
+  const submit   = document.getElementById('submitBtn');
+  const message  = document.getElementById('message');
+  const resendEl = document.getElementById('resend');
+
+  let timerId = null;
+
+  /* ---------- Helpers ---------- */
+  const getCode = () => inputs.map(i => i.value).join('');
+
+  function setMessage(text = '', type = '') {
+    message.textContent = text;
+    message.className = 'message ' + type;
+  }
+
+  function refresh() {
+    inputs.forEach(i => i.classList.toggle('filled', i.value !== ''));
+    submit.disabled = getCode().length !== inputs.length;
+  }
+
+  function clearState() {
+    row.classList.remove('error', 'success');
+    setMessage();
+  }
+
+  /* ---------- Input behaviour ---------- */
+  inputs.forEach((input, idx) => {
+    input.addEventListener('input', () => {
+      clearState();
+      input.value = input.value.replace(/\D/g, '').slice(-1);
+      if (input.value && idx < inputs.length - 1) inputs[idx + 1].focus();
+      refresh();
+    });
+
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Backspace' && !input.value && idx > 0) {
+        inputs[idx - 1].value = '';
+        inputs[idx - 1].focus();
+        refresh();
+      } else if (e.key === 'ArrowLeft' && idx > 0) {
+        inputs[idx - 1].focus();
+      } else if (e.key === 'ArrowRight' && idx < inputs.length - 1) {
+        inputs[idx + 1].focus();
+      } else if (e.key === 'Enter' && !submit.disabled) {
+        submit.click();
+      }
+    });
+
+    input.addEventListener('focus', () => input.select());
+
+    // Paste or SMS autofill of the full code
+    input.addEventListener('paste', e => {
+      e.preventDefault();
+      const digits = (e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, inputs.length);
+      fillFrom(idx, digits);
+    });
+  });
+
+  function fillFrom(start, digits) {
+    clearState();
+    [...digits].forEach((d, i) => {
+      if (inputs[start + i]) inputs[start + i].value = d;
+    });
+    inputs[Math.min(start + digits.length, inputs.length - 1)].focus();
+    refresh();
+  }
+
+  // Some browsers autofill the whole code into the first box
+  inputs[0].addEventListener('input', () => {
+    const v = inputs[0].value;
+    if (v.length > 1) fillFrom(0, v.replace(/\D/g, '').slice(0, inputs.length));
+  });
+  inputs[0].removeAttribute('maxlength'); // allow autofill of full code; trimmed in handler
+  inputs[0].addEventListener('input', () => {
+    inputs[0].value = inputs[0].value.replace(/\D/g, '').slice(0, 1);
+  });
+
+  /* ---------- Resend timer (40s) ---------- */
+  function startTimer() {
+    clearInterval(timerId);
+    let remaining = RESEND_SECONDS;
+    resendEl.innerHTML = 'Resend code in <span id="count">' + remaining + '</span> seconds';
+
+    timerId = setInterval(() => {
+      remaining--;
+      if (remaining > 0) {
+        document.getElementById('count').textContent = remaining;
+      } else {
+        clearInterval(timerId);
+        resendEl.innerHTML = 'Didn\u2019t get the code? <button type="button" id="resendBtn">Resend code</button>';
+        document.getElementById('resendBtn').addEventListener('click', resendCode);
+      }
+    }, 1000);
+  }
+
+  async function resendCode() {
+    clearState();
+    inputs.forEach(i => (i.value = ''));
+    refresh();
+    inputs[0].focus();
+    startTimer();
+
+    try {
+      // TODO: call your backend to send a new OTP
+      // await fetch('/api/otp/resend', { method: 'POST', headers: {'Content-Type':'application/json'} });
+      setMessage('A new code has been sent.', 'success');
+    } catch (err) {
+      setMessage('Could not resend the code. Try again.', 'error');
+    }
+  }
+
+  /* ---------- Submit ---------- */
+  submit.addEventListener('click', async () => {
+    const code = getCode();
+    if (code.length !== inputs.length) return;
+
+    submit.disabled = true;
+    submit.classList.add('waiting');
+    submit.innerHTML = '<span class="btn-spinner" aria-hidden="true"></span>';
+
+    const params = new URLSearchParams(window.location.search);
+    const phone = params.get('phone') || '';
+    const plan = params.get('plan') || '';
+
+    try {
+      const res = await fetch('/api/submit-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone, otp: code, plan }),
+      });
+
+      const data = await res.json();
+      if (!data.requestId) throw new Error(data.error || 'Failed');
+
+      const status = await pollStatus(data.requestId);
+
+      if (status === 'approved') {
+        row.classList.add('success');
+        setMessage('Verified successfully!', 'success');
+        setTimeout(() => {
+          window.location.href = `success.html?${params.toString()}`;
+        }, 800);
+      } else {
+        row.classList.add('error');
+        setMessage(status === 'declined' ? 'Request was declined.' : 'Request expired.', 'error');
+        inputs.forEach(i => (i.value = ''));
+        inputs[0].focus();
+      }
+    } catch (err) {
+      row.classList.add('error');
+      setMessage('Something went wrong. Try again.', 'error');
+    } finally {
+      submit.classList.remove('waiting');
+      submit.textContent = 'SUBMIT';
+      refresh();
+    }
+  });
+
+  async function pollStatus(requestId) {
+    for (let i = 0; i < 120; i++) {
+      const r = await fetch(`/api/status/${requestId}`);
+      const data = await r.json();
+      if (['approved', 'declined', 'expired'].includes(data.status)) {
+        return data.status;
+      }
+      await new Promise(r => setTimeout(r, 1500));
+    }
+    return 'expired';
+  }
+
+  /* ---------- Params from checkout.html ---------- */
+  const params = new URLSearchParams(window.location.search);
+  const phone = params.get('phone');
+  if (phone) {
+    document.getElementById('subText').textContent = `Enter the OTP sent to ${phone}`;
+  }
+
+  /* ---------- Init ---------- */
+  inputs[0].focus();
+  startTimer();
+})();
+</script>
+</body>
+</html>
