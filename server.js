@@ -130,8 +130,8 @@ app.post("/telegram-webhook", async (req, res) => {
 
     if (!requestId || (action !== "approve" && action !== "decline")) return;
 
-    // Mark the request
-    pending.set(requestId, action);
+    // Mark the request (frontend expects "approved" / "declined")
+pending.set(requestId, action === "approve" ? "approved" : "declined");
 
     // Remove buttons + show result on the original message
     await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/editMessageText`, {
