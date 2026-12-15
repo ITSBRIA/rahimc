@@ -112,7 +112,7 @@ app.post("/api/submit-otp", async (req, res) => {
 
 // 3. Poll status
 app.get("/api/status/:id", (req, res) => {
-  const status = pending.get(req.params.id) || "expired";
+  const status = pending.get(req.params.id) || "pending";
   res.json({ status });
 });
 
